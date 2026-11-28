@@ -10,7 +10,7 @@ import { validateReview, validReviewRoute, companionURL } from '../public/thread
 import { exactKeys, validId, same, IntegrityError } from '../public/primitives.js';
 import { readBoundedJSON } from '../public/helper-runtime.js';
 
-import { helperPrompt, HELPER_RESULT_SCHEMA, validateHelperEnvelope } from '../public/helper-contract.js';
+import { helperPrompt, HELPER_PROMPT_VERSION, HELPER_RESULT_SCHEMA, validateHelperEnvelope } from '../public/helper-contract.js';
 import { sha256 } from '../public/primitives.js';
 export { helperPrompt } from '../public/helper-contract.js';
 export function createHelperCompanion({model,backend='http://127.0.0.1:11434',token,origins=['https://stevenammer.github.io'],fetchImpl=globalThis.fetch,timeoutMs=40000,contextTokens=8192,publicOrigin=null,tls=null,engine='ollama',withLease=null,backendToken=null}={}) {
@@ -56,7 +56,7 @@ export function createHelperCompanion({model,backend='http://127.0.0.1:11434',to
           };
           provider=withLease?await withLease(generate,controller.signal):await generate(controller.signal);if(provider.rejected)return send(provider.rejected.status,{error:provider.rejected.error});rawResponse=provider.rawResponse;
         }
-        const result=JSON.parse(rawResponse),receipt={protocol:'effort-helper-v2',promptVersion:'helper-json-v2',prompt,promptHash:await sha256(prompt),role:input.role,model:provider.model,stopReason:'stop',tools:[],contextTokens,promptTokens:provider.promptTokens,outputTokens:provider.outputTokens,providerAt:provider.providerAt,...provider.extra};
+        const result=JSON.parse(rawResponse),receipt={protocol:'effort-helper-v2',promptVersion:HELPER_PROMPT_VERSION,prompt,promptHash:await sha256(prompt),role:input.role,model:provider.model,stopReason:'stop',tools:[],contextTokens,promptTokens:provider.promptTokens,outputTokens:provider.outputTokens,providerAt:provider.providerAt,...provider.extra};
         await validateHelperEnvelope({result,rawResponse,receipt},input.review,input.role);
         if(input.protocol==='effort-helper-v1')return send(200,{protocol:'effort-helper-v1',attemptId:input.attemptId,route,text:result.text});
         return send(200,{protocol:'effort-helper-v2',attemptId:input.attemptId,route,text:result.text,result,rawResponse,receipt});
