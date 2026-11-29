@@ -44,7 +44,7 @@ This is one of the more reusable parts of the project. A happy-path demo tells a
 
 ## 4. Help arrives only by invitation
 
-E.F.F.O.R.T. includes an optional helper protocol, and its boundaries are unusually explicit. Helpers are off by default. A person selects the exact text, approves a self-hosted route, and can inspect prompt, model, and lineage records. The current public materials describe bounded local companion work and a helper result system with exact approved context. [Helper connections](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/HELPER_CONNECTIONS.md)
+E.F.F.O.R.T. includes an optional helper protocol, and its boundaries are unusually explicit. Helpers are off by default. A person selects the exact text, approves a self-hosted route, and can inspect prompt, model, and lineage records. The pinned source includes a fixture-tested HTTPS companion continuation. Its own notes say that continuation was unpublished and leave a real user-network connection and self-hosted inference open. [Helper connections](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/HELPER_CONNECTIONS.md)
 
 The latest cutoff changes the helper prompt for small local models. The evidence is a code and test change. Model wisdom, accuracy, privacy, and availability require their own evidence. The repository's own current-state log is disciplined about this distinction. It reports staged test results and browser checks while leaving actual self-hosted inference, wider fault coverage, and other parity work open. [Current state](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/CURRENT_STATE.md)
 
@@ -61,6 +61,12 @@ The same sources state what is absent. Browser exports differ from native backup
 Those distinctions give the project its useful lesson. Executive-function software should protect the meaning of a thought before it improves the appearance of progress. Keep the original. Make commitments explicit. Mark receipts as self-reported. Preserve lineage. Provide recovery paths. Let a person decide when a draft is merely interesting and when it deserves a place in NOW.
 
 The future proof is daily use by real people under real interruption, real loss of attention, stale tabs, rough networks, and the world-famous final boss of any organization system, next Tuesday. This repository offers a public way to inspect the current design. The outcome still belongs to a person having an actual Tuesday.
+
+## Why the suggestion moved out of NOW
+
+The continuity release notes record a concrete interface change. The command-line tool used to call inferred suggestions `now`. The project moved those results to `suggest` and gave `now` to an explicitly activated commitment. Finishing the current item leaves NOW empty until the person picks another. An empty box can be a good decision. Software will spend remarkable amounts of money fighting you on this.
+
+The storage design follows the same logic. Promote an exact span from a saved capture. Store the resulting commitment separately. Keep the relevant source and verify it before acting on it. The adapter tests exercise the same behavior across storage backends. The browser's large-store behavior remains its own test question because a bounded screen can still fetch the whole workspace underneath. The Nov 29 offline suite rerun passed 494 tests at this source revision. That run covers the repository's fixtures and does not add a native-device or live provider result. [Continuity and scale notes](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/CURRENT_STATE.md)
 
 ### Receipts
 
