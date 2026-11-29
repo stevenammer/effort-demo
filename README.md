@@ -1,5 +1,7 @@
 # E.F.F.O.R.T., a public walkthrough
 
+Read the [project field guide](FIELD_GUIDE.md) for the build story, the failures, and the source receipts.
+
 **Capture a thought. Keep the original. Choose one next step.**
 
 [Open the interactive walkthrough](https://stevenammer.github.io/effort-demo/). It runs in your browser with fictional sample data. No account, no backend, no API key.
