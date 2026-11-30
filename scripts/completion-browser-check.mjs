@@ -29,6 +29,13 @@ async function check(width, mutant = false) {
       const dbs = await indexedDB.databases(); const db = await new Promise((resolve, reject) => { const r = indexedDB.open(dbs[0].name); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
       const events = await new Promise((resolve, reject) => { const r = db.transaction('intentEvents').objectStore('intentEvents').getAll(); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); }); db.close(); return events.filter(e => e.state === 'COMPLETE');
     });
+    const checkProofCount = async expected => {
+      await page.locator('[data-view="spans"]').first().click();
+      const card = page.locator('#span-list .span-card').filter({ has: page.getByRole('link', { name: 'Proof', exact: true }) });
+      assert.equal(await card.locator('p').filter({ hasText: /^\d+ completion receipts?$/ }).textContent(), expected);
+      await page.locator('[data-view="home"]').first().click();
+    };
+    await checkProofCount('0 completion receipts');
     await page.locator('#now-done').click();
     assert.equal(await page.locator('#complete-dialog').evaluate(d => d.open), true, 'Done must open confirmation');
     assert.equal(await page.locator('#complete-quote').textContent(), quote);
@@ -39,6 +46,7 @@ async function check(width, mutant = false) {
     await page.locator('#now-done').click(); await page.keyboard.press('Escape'); assert.equal((await receipts()).length, 0);
     await page.locator('#now-done').click(); await page.locator('#complete-confirm').click(); await page.locator('#now-done').waitFor({state:'hidden'}); assert.equal((await receipts()).length, 1);
     await page.reload(); await page.waitForFunction(() => document.querySelector('#now-title').textContent.length > 0); await page.locator('#now-done').waitFor({state:'hidden'}); assert.equal((await receipts()).length, 1);
+    await checkProofCount('1 completion receipt');
     assert.deepEqual(errors, []); assert.deepEqual(external, []);
   } finally { await context.close(); }
 }

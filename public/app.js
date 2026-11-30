@@ -244,6 +244,7 @@ function renderSpans() {
     card.append(element('span', s.kind === 'journal' ? 'ATTENTION SPAN' : s.kind.toUpperCase(), 'eyebrow'), element('h2'));
     card.querySelector('h2').append(link); card.append(element('p', descriptions[s.kind], 'small'));
     card.append(element('p', `${posts.length} post${posts.length === 1 ? '' : 's'} · ${all.length - posts.length} repl${all.length - posts.length === 1 ? 'y' : 'ies'}${latest ? ` · ${formatDate(latest.createdAt)}` : ' · Ready when you are'}`, 'small'));
+    if (s.kind === 'proof') { const count = completionReceipts().length; card.append(element('p', `${count} completion receipt${count === 1 ? '' : 's'}`, 'small')); }
     if (all.length) { const spanUnread = deriveSpanUnread({ openedReceipts: state.openedReceipts ?? [], captures: state.captures, recovery: state.recovery ?? [] }, s.id); const summary = element('p', spanUnread.unknown ? `${spanUnread.unread} unread · ${spanUnread.read} opened · ${spanUnread.unknown} needs recovery` : `${spanUnread.unread} unread · ${spanUnread.read} opened`, 'small opening-summary'); summary.dataset.openingSpan = s.id; card.append(summary); }
     if (latest) card.append(element('p', displayTitle(latest.text, 110), 'span-preview'));
     return card;
@@ -788,6 +789,7 @@ function refreshed() {
 
 let holdExpected = null, holdRoute = 'home', holdContext, dropping = null, holdSaving = false, dropSaving = false;
 const commitments = () => deriveCommitments(state.intentEvents ?? []);
+const completionReceipts = () => commitments().filter(c => c.receipt);
 const openPlaces = () => (state.places ?? []).filter(place => !(state.resumptions ?? []).some(r => r.placeId === place.id)).sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
 function placeStatus(place) {
   if (!place.choice) return 'Your reading context is kept. Resuming leaves the current NOW unchanged.';
@@ -866,7 +868,7 @@ function renderSpanDepth(span) {
   const body = $('span-depth'); body.replaceChildren();
   if (span.kind === 'proof') {
     body.append(element('h2', 'Completion receipts'), element('p', 'These record your own Done action. They’re self-reported, not independently verified proof.', 'muted'));
-    const completed = commitments().filter(c => c.receipt).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    const completed = completionReceipts().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     for (const item of completed) {
       const card = element('article', undefined, 'panel proof-receipt');
       card.append(element('span', 'COMPLETE · SELF-REPORTED', 'eyebrow'), element('h3', item.choice.quote), renderReading(item.receipt.note, { headingBase: 3 }), element('p', formatDate(item.receipt.at), 'small'), sourceButton(item.choice));
