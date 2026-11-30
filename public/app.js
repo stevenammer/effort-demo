@@ -961,7 +961,31 @@ $('show-raw').onclick = () => { rawView = true; renderSource(); };
 $('show-organized').onclick = () => { rawView = false; renderSource(); };
 $('now-original').onclick = () => state.now && openSource(state.now.captureId, true);
 $('now-explore').onclick = () => state.now && openExplore(state.now.captureId);
-$('now-done').onclick = async () => { try { state = await store.complete(state.now); render(); notice('Done. Your self-reported receipt is in Proof.'); } catch (error) { fail(error); } };
+let completionTarget = null;
+let completionSaving = false;
+$('now-done').onclick = () => {
+  if (!state.now || completionSaving) return;
+  completionTarget = structuredClone(state.now);
+  $('complete-quote').textContent = completionTarget.quote;
+  $('complete-error').textContent = '';
+  $('complete-dialog').showModal();
+  $('complete-cancel').focus();
+};
+$('complete-cancel').onclick = () => $('complete-dialog').close();
+$('complete-dialog').addEventListener('cancel', event => { if (completionSaving) event.preventDefault(); });
+$('complete-dialog').addEventListener('close', () => { completionTarget = null; });
+$('complete-confirm').onclick = async () => {
+  if (!completionTarget || completionSaving) return;
+  const target = completionTarget;
+  completionSaving = true;
+  $('complete-cancel').disabled = $('complete-confirm').disabled = true;
+  try {
+    state = await store.complete(target);
+    $('complete-dialog').close();
+    render(); notice('Done. Your self-reported receipt is in Proof.');
+  } catch (error) { $('complete-error').textContent = error.message; }
+  finally { completionSaving = false; $('complete-cancel').disabled = $('complete-confirm').disabled = false; }
+};
 function downloadText(raw, filename, type = 'application/json') {
   const url = URL.createObjectURL(new Blob([raw], { type })); const link = element('a'); link.href = url; link.download = filename;
   document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
