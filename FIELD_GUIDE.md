@@ -1,77 +1,57 @@
-# E.F.F.O.R.T. public demo
+# E.F.F.O.R.T.: a field guide
 
-## A field guide to keeping a thought intact while your brain runs off with the ladders
+*Updated December 17, 2026. Written with AI help, in my voice, from my newsletters and the files in this repo. This covers the public browser walkthrough and its shared core, not my private phone app.*
 
-*AI-assisted editorial draft for Steven Ammer's public GitHub field-guide collection. Reporting cutoff is public commit [`ec864b6`](https://github.com/stevenammer/effort-demo/tree/ec864b66edb67107aa040c9163f5b5bb22e84a78). This book covers the fictional browser walkthrough and its public shared core.*
+## The short version
 
-## 1. Save original before the helpful machinery wakes up
+E.F.F.O.R.T. stands for Executive Function For Organizing Random Thoughts. It's my app for people whose thoughts show up faster than they can sort them. People like me.
 
-Open the public walkthrough and type a thought. The screen offers organization, attention spans, threads, commitments, proof, exploration, files, and a small Engine Room full of the sort of plumbing that becomes fascinating only after it has eaten a week of your life.
+It makes two promises. Your original thought never gets lost or rewritten. And nothing turns into a task unless you pick it. [Try the walkthrough](https://stevenammer.github.io/effort-demo/). It runs in your browser with made-up data. No account, no server, no API key.
 
-Before any of that, E.F.F.O.R.T. makes one promise. The original is saved, read back, and checked with SHA-256 before the application says SAVED.
+## Why I built it
 
-E.F.F.O.R.T. stands for Executive Function For Organizing Random Thoughts. Its public demo is a browser-only walkthrough with fictional data. It has no account, backend, or API key. The organizing view can help sort a capture. The capture itself remains the source. [README](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/README.md)
+Most productivity apps see half a sentence, decide it's a project, make it a task, and then nag you about it. That's not help. That's a hostile takeover with nice fonts.
 
-This matters because a productivity tool can become a small authoritarian state with excellent typography. It sees a fragment, infers a project, promotes it into a task, and later presents this administrative coup as assistance. E.F.F.O.R.T. takes a stricter route. A thought becomes work only through an explicit human choice. Completing the work leaves a self-reported receipt. There's a person behind that checkmark telling you what they did.
+My brain doesn't need more tasks. It needs a safe place to dump a thought, a way to find it again, and one next step I chose on purpose. So that's what I built.
 
-The public code calls this a synthetic walkthrough, and it keeps the boundary clear. Sample content is fabricated. Browser storage is separate from native phone storage. The repository's source note says that private captures, communication history, and personal aliases are absent. [Source and boundaries](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/SOURCE.md)
+## How it works
 
+- **Save first.** When you capture a thought, the app saves it, reads it back and checks a SHA-256 fingerprint before it says SAVED. Organizing is just a view on top. It never edits the original.
+- **You pick the work.** A thought becomes a commitment only when you choose an exact quote from it. Finishing it leaves a receipt, labeled as self-reported, because it's you telling you what you did.
+- **One thing in NOW.** The app used to call its suggestions "now." I moved those to "suggest" and gave NOW only to the thing you actually picked. When you finish it, NOW stays empty until you choose again. An empty box can be the right answer.
+- **AI only by invitation.** Helpers are off by default. You pick the exact text, you approve a self-hosted route, and every answer keeps its prompt, model and history.
 
+## What broke: February 31st
 
-## 2. A calm surface with a lot of receipts underneath
+This is the bug I point people to, and it's in the [case study](docs/CASE_STUDY.md).
 
-The demo's architecture has a common core, storage adapters, a command line interface, and a browser interface that uses generated copies of the core checked for drift. The core handles capture, exact readback verification, organization, safe reading, explicit commitments, protected NOW, hold and resume. The storage layer has append-only JSONL files, IndexedDB, and SQLite adapters with shared conformance tests. [Open core](https://github.com/stevenammer/effort-demo/tree/ec864b66edb67107aa040c9163f5b5bb22e84a78/packages/core)
+JavaScript will happily turn February 31st into a date in March without telling anyone. My app trusted that. So a bad timestamp could quietly reshuffle the order of your saved thoughts while looking totally valid.
 
-The public application adds an Attention Span directory with nested posts and replies. A person can create a span, post, reply, return to a held item, and keep the original writing visible. The choice history records an exact quote rather than extracting a vague mission statement from the steam rising off a sentence.
+The fix: strict date checks everywhere, and bad metadata gets quarantined while the original text stays untouched. The test had to fail before the fix was allowed to pass. Same story with timestamps in different time zones getting sorted as text instead of as actual moments in time.
 
-There is exploration too. A person can branch from a thought, choose a dial, distill an insight or tension, and prepare it as a proposal. The proposal keeps its lineage. Selecting it as a next step takes its own deliberate action. The boundary appears fussy until the first time a polished idea tries to quietly impersonate a commitment. [Exploration contract](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/EXPLORATION.md)
+## How I try to break it
 
-Files follow the same temperament. The browser stores exact selected bytes, supplies passive text previews and downloads, and retains damaged raw records for recovery. A preview displays the file as text. Links stay data. The readable view accepts a bounded Markdown subset and treats unsafe references as literal text. [Artifact rules](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/ARTIFACTS.md)
+I wrote the specs and decisions. Agents wrote most of the code. Then I went looking for trouble.
 
-The design has a useful recurring principle. The tool can interpret. The person chooses.
+The [red-team ledger](docs/RED_TEAM.md) takes real bugs from other open-source apps and asks, could that happen here? Broken backup files, hostile markup, sketchy links, stale browser tabs, duplicate activity, the offline worker failing halfway. Each defect I found here is linked to the test that proves it's fixed. Another app's bug doesn't mean mine has it. It just tells me where to look.
 
-## 3. The bug was February 31st, which has fooled better institutions
+## What it doesn't prove
 
-The project's published case study starts with a simple invariant. The original is sacred. It then follows a real defect in the demo code.
+- The demo is synthetic. The sample content is made up, and browser storage isn't my phone's storage.
+- Real self-hosted AI help isn't wired up in public yet. The [current state log](docs/CURRENT_STATE.md) says exactly what's verified and what isn't.
+- Voice capture uses whatever the browser provides, and some browsers send audio to their own servers. I can't control that, so I say it.
+- The local safety note is a simple keyword check. It doesn't diagnose, alert anyone, delete or send anything.
 
-JavaScript will normalize an impossible calendar date. February 31st can become a date in March without ringing a bell, sending a letter, or offering even the basic courtesy of looking embarrassed. E.F.F.O.R.T. initially trusted that behavior in metadata validation. A malformed timestamp could therefore affect the ordering of saved thoughts while looking valid.
+The real test is people using it on an actual Tuesday, with interruptions and stale tabs and a bad signal. That hasn't happened in public yet.
 
-The fix was strict shared date validation. A timestamp has to be calendar-valid. Invalid metadata is quarantined. The original text stays untouched. A test has to fail before the repair earns its green light. The case study also documents a sorting problem where ISO timestamps with different UTC offsets were ordered as strings rather than as actual instants. [Case study](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/CASE_STUDY.md)
+## If you only check one thing
 
-The red-team ledger broadens that method. It takes documented failures in other open-source products and turns them into hypotheses, while stating that an upstream defect doesn't establish the same defect here. It covers malformed restore files, hostile markup, unsafe links, stale browser tabs, timestamp boundaries, duplicate activity, and offline-worker failure paths. The ledger identifies defects found in this project and links each repair to test evidence. [Red-team ledger](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/RED_TEAM.md)
+Read the [case study](docs/CASE_STUDY.md). One spec, one attack, one bug, one fix. That's how I work on everything.
 
-This is one of the more reusable parts of the project. A happy-path demo tells a pleasant story. A repository that preserves its own failed assumptions gives the next builder a map of the swamp.
+## Receipts
 
-## 4. Help arrives only by invitation
-
-E.F.F.O.R.T. includes an optional helper protocol, and its boundaries are unusually explicit. Helpers are off by default. A person selects the exact text, approves a self-hosted route, and can inspect prompt, model, and lineage records. The pinned source includes a fixture-tested HTTPS companion continuation. Its own notes say that continuation was unpublished and leave a real user-network connection and self-hosted inference open. [Helper connections](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/HELPER_CONNECTIONS.md)
-
-The latest cutoff changes the helper prompt for small local models. The evidence is a code and test change. Model wisdom, accuracy, privacy, and availability require their own evidence. The repository's own current-state log is disciplined about this distinction. It reports staged test results and browser checks while leaving actual self-hosted inference, wider fault coverage, and other parity work open. [Current state](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/CURRENT_STATE.md)
-
-Voice capture has similarly narrow boundaries. It requires an explicit selection. It uses browser-provided recognition when available. Its transcript starts as editable draft text and becomes an original only after a person saves it. The project says browser vendors may send microphone audio to their own service and that the app can't control that. A local safety note is a limited keyword check. It doesn't diagnose, alert, delete, or transmit a capture. [Voice and safety limits](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/VOICE_AND_SAFETY.md)
-
-These limits can feel almost aggressively unglamorous. Good. A tool handling half-formed thoughts should earn every extra power it asks for.
-
-## 5. The public demo is a useful map, with blank spaces marked blank
-
-The demo has public evidence of a lot of engineering work. The README gives reproduction steps with `npm ci`, `npm test`, and a local server. The package exposes checks for syntax, public-source boundaries, core drift, mutations, Android shell preparation, and tests. The source note distinguishes inherited deterministic organization logic from new browser code. [Package scripts](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/package.json)
-
-The same sources state what is absent. Browser exports differ from native backups. The demo leaves some native voice, sync, agent, and executor workflows outside its scope. A checksum verifies local bytes. Authorship and completion remain outside the checksum's reach. The Android shell is described separately in the public source.
-
-Those distinctions give the project its useful lesson. Executive-function software should protect the meaning of a thought before it improves the appearance of progress. Keep the original. Make commitments explicit. Mark receipts as self-reported. Preserve lineage. Provide recovery paths. Let a person decide when a draft is merely interesting and when it deserves a place in NOW.
-
-The future proof is daily use by real people under real interruption, real loss of attention, stale tabs, rough networks, and the world-famous final boss of any organization system, next Tuesday. This repository offers a public way to inspect the current design. The outcome still belongs to a person having an actual Tuesday.
-
-## Why the suggestion moved out of NOW
-
-The continuity release notes record a concrete interface change. The command-line tool used to call inferred suggestions `now`. The project moved those results to `suggest` and gave `now` to an explicitly activated commitment. Finishing the current item leaves NOW empty until the person picks another. An empty box can be a good decision. Software will spend remarkable amounts of money fighting you on this.
-
-The storage design follows the same logic. Promote an exact span from a saved capture. Store the resulting commitment separately. Keep the relevant source and verify it before acting on it. The adapter tests exercise the same behavior across storage backends. The browser's large-store behavior remains its own test question because a bounded screen can still fetch the whole workspace underneath. The Nov 29 offline suite rerun passed 494 tests at this source revision. That run covers the repository's fixtures and does not add a native-device or live provider result. [Continuity and scale notes](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/CURRENT_STATE.md)
-
-### Receipts
-
-- [Public walkthrough README](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/README.md)
-- [Source boundary statement](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/SOURCE.md)
+- [README](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/README.md) and [source boundaries](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/SOURCE.md)
 - [Shared core](https://github.com/stevenammer/effort-demo/tree/ec864b66edb67107aa040c9163f5b5bb22e84a78/packages/core)
-- [Case study of an attack and fix](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/CASE_STUDY.md)
-- [Current state and open work](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/CURRENT_STATE.md)
+- [Case study](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/CASE_STUDY.md) and [red-team ledger](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/RED_TEAM.md)
+- [Voice and safety limits](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/VOICE_AND_SAFETY.md) and [helper connections](https://github.com/stevenammer/effort-demo/blob/ec864b66edb67107aa040c9163f5b5bb22e84a78/docs/HELPER_CONNECTIONS.md)
+- [Current state and open work](docs/CURRENT_STATE.md)

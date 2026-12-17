@@ -1,6 +1,6 @@
 # E.F.F.O.R.T., a public walkthrough
 
-Read the [project field guide](FIELD_GUIDE.md) for the build story, the failures, and the source receipts.
+New here? The [field guide](FIELD_GUIDE.md) tells the story in plain English: what I built, what broke, and where to check me.
 
 **Capture a thought. Keep the original. Choose one next step.**
 
@@ -74,3 +74,7 @@ Once Engine Room says **Available offline**, disconnect and reopen this site's u
 - [Case study](docs/CASE_STUDY.md): one spec, one attack, one bug and its fix.
 - [Dev log](docs/CURRENT_STATE.md): what's verified and what isn't, release by release.
 - [Red-team ledger](docs/RED_TEAM.md): the attacks I tried and what they found.
+
+## More of my work
+
+This is one of ten public projects. The [field guide to my profile](https://github.com/stevenammer/stevenammer/blob/main/FIELD_GUIDE.md) shows how they fit together.
